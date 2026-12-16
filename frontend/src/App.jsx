@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ProductCard from './components/ProductCard'
 import { getCategories, getProducts } from './lib/api'
+import Hero from './components/Hero'
 
 export default function App() {
   const [categories, setCategories] = useState([])
@@ -69,8 +70,9 @@ export default function App() {
           <span className="text-sm text-slate-400">Live demo store</span>
         </div>
       </header>
+      <Hero />
 
-      <main className="mx-auto max-w-7xl px-6 py-12">
+      <main id="shop" className="mx-auto max-w-7xl px-6 py-12">
         <h2 className="text-3xl font-bold tracking-tight">Shop all products</h2>
         <p className="mt-2 text-slate-400">Loaded live from the ShopStream API.</p>
 
