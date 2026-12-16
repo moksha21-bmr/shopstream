@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatPrice } from '../lib/format'
 
 export default function ProductCard({ product }) {
@@ -12,7 +13,10 @@ export default function ProductCard({ product }) {
     : 0
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900 transition duration-300 hover:-translate-y-2 hover:border-indigo-400/50 hover:shadow-2xl hover:shadow-indigo-500/20">
+    <Link
+      to={`/product/${product.slug}`}
+      className="group block overflow-hidden rounded-2xl border border-white/10 bg-slate-900 transition duration-300 hover:-translate-y-2 hover:border-indigo-400/50 hover:shadow-2xl hover:shadow-indigo-500/20"
+    >
       <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-linear-to-br from-indigo-500/30 to-fuchsia-500/20">
         {image && !imageFailed ? (
           <img
@@ -58,6 +62,6 @@ export default function ProductCard({ product }) {
           )
         )}
       </div>
-    </article>
+    </Link>
   )
 }

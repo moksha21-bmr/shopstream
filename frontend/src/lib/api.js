@@ -10,3 +10,10 @@ export async function getCategories() {
   if (!res.ok) throw new Error('Could not load categories')
   return res.json()
 }
+
+export async function getProduct(slug) {
+  const res = await fetch(`/api/products/${encodeURIComponent(slug)}`)
+  if (res.status === 404) throw new Error('not_found')
+  if (!res.ok) throw new Error('Could not load product')
+  return res.json()
+}
