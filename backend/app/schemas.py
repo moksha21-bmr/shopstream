@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
+from datetime import datetime
 
 class ImageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -83,3 +83,48 @@ class ProductUpdate(BaseModel):
     is_featured: bool | None = None
     is_active: bool | None = None
     model_url: str | None = None
+
+
+class AddressIn(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=7, max_length=20)
+    line1: str = Field(min_length=1, max_length=255)
+    line2: str | None = Field(default=None, max_length=255)
+    city: str = Field(min_length=1, max_length=100)
+    state: str = Field(min_length=1, max_length=100)
+    postal_code: str = Field(min_length=3, max_length=20)
+    country: str = Field(default="India", max_length=100)
+
+
+class OrderItemIn(BaseModel):
+    product_id: int
+    quantity: int = Field(ge=1, le=20)
+
+
+class OrderCreate(BaseModel):
+    items: list[OrderItemIn] = Field(min_length=1, max_length=50)
+    shipping_address: AddressIn
+
+
+class OrderItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    product_id: int | None
+    product_name: str
+    unit_price_paise: int
+    quantity: int
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    payment_status: str
+    subtotal_paise: int
+    discount_paise: int
+    shipping_paise: int
+    total_paise: int
+    shipping_address: dict
+    created_at: datetime
+    items: list[OrderItemOut]

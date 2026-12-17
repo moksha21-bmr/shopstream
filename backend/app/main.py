@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 
-from app.routers import admin, auth, catalog
+from app.routers import admin, auth, catalog, orders
 
 app = FastAPI(title="ShopStream API")
 
 app.include_router(catalog.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
+app.include_router(orders.router, prefix="/api")
 
 
 @app.get("/health")
