@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
 
 export default function Header() {
   const { count } = useCart()
+  const { user, loading, logout } = useAuth()
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
@@ -10,7 +12,7 @@ export default function Header() {
         <Link to="/" className="text-2xl font-bold tracking-tight">
           ShopStream
         </Link>
-        <nav className="flex items-center gap-8 text-sm text-slate-300">
+        <nav className="flex items-center gap-6 text-sm text-slate-300 sm:gap-8">
           <Link to="/" className="transition hover:text-white">
             Shop
           </Link>
@@ -26,6 +28,28 @@ export default function Header() {
               </span>
             )}
           </Link>
+
+          {!loading &&
+            (user ? (
+              <div className="flex items-center gap-4">
+                <span className="hidden text-white sm:inline">
+                  Hi, {user.full_name.split(' ')[0]}
+                </span>
+                <button
+                  onClick={logout}
+                  className="transition hover:text-white"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-full bg-indigo-500 px-4 py-2 font-medium text-white transition hover:bg-indigo-400"
+              >
+                Log in
+              </Link>
+            ))}
         </nav>
       </div>
     </header>

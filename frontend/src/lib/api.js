@@ -17,3 +17,72 @@ export async function getProduct(slug) {
   if (!res.ok) throw new Error('Could not load product')
   return res.json()
 }
+
+// ---- Login helpers ----
+
+const TOKEN_KEY = 'shopstream-token'
+
+export function getStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function storeToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token)
+    else localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // Storage can be unavailable (for example in private mode)
+  }
+}
+
+function formatDetail(detail) {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0]
+    const field = first.loc?.[first.loc.length - 1]
+    return field ? `${field}: ${first.msg}` : first.msg
+  }
+  return 'Something went wrong'
+}
+
+async function request(path, { method = 'GET', body, auth = false } = {}) {
+  const headers = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  if (auth) {
+    const token = getStoredToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+  }
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  if (!res.ok) {
+    let message = 'Something went wrong'
+    try {
+      const data = await res.json()
+      message = formatDetail(data.detail)
+    } catch {
+      // The response had no readable body
+    }
+    const error = new Error(message)
+    error.status = res.status
+    throw error
+  }
+  if (res.status === 204) return null
+  return res.json()
+}
+
+export const registerUser = (data) =>
+  request('/auth/register', { method: 'POST', body: data })
+
+export const loginUser = (data) =>
+  request('/auth/login', { method: 'POST', body: data })
+
+export const getMe = () => request('/auth/me', { auth: true })
