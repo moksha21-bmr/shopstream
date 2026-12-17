@@ -4,6 +4,7 @@ import ProductImage from '../components/ProductImage'
 import { getProduct } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import NotFound from './NotFound'
+import AddToCart from '../components/AddToCart'
 
 function ProductView({ slug }) {
   const [product, setProduct] = useState(null)
@@ -164,6 +165,11 @@ function ProductView({ slug }) {
           <p className="mt-6 leading-relaxed text-slate-300">
             {product.description}
           </p>
+
+                    <p className="mt-6 leading-relaxed text-slate-300">
+            {product.description}
+          </p>
+          <AddToCart product={product} />
         </div>
       </div>
     </main>
