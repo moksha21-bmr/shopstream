@@ -86,3 +86,11 @@ export const loginUser = (data) =>
   request('/auth/login', { method: 'POST', body: data })
 
 export const getMe = () => request('/auth/me', { auth: true })
+
+
+export const createOrder = (data) =>
+  request('/orders', { method: 'POST', body: data, auth: true })
+
+export const getOrder = (id) => request(`/orders/${id}`, { auth: true })
+
+export const getMyOrders = () => request('/orders', { auth: true })

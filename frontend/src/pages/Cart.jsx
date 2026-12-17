@@ -124,12 +124,12 @@ export default function Cart() {
             <span>Subtotal</span>
             <span>{formatPrice(subtotalPaise)}</span>
           </div>
-          <button
-            disabled
-            className="mt-6 w-full rounded-full bg-slate-800 py-4 font-semibold text-slate-500"
+          <Link
+            to="/checkout"
+            className="mt-6 block w-full rounded-full bg-indigo-500 py-4 text-center font-semibold transition hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30"
           >
-            Checkout (coming next)
-          </button>
+            Proceed to checkout
+          </Link>
         </aside>
       </div>
     </main>
