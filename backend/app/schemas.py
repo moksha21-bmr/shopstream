@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from datetime import datetime
+from typing import Literal
 
 class ImageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -128,3 +129,40 @@ class OrderOut(BaseModel):
     shipping_address: dict
     created_at: datetime
     items: list[OrderItemOut]
+
+class PaymentCreate(BaseModel):
+    order_id: int
+
+
+class PaymentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    provider_order_id: str
+    amount_paise: int
+    currency: str
+    status: str
+
+
+class PaymentVerify(BaseModel):
+    provider_order_id: str = Field(max_length=100)
+    provider_payment_id: str = Field(max_length=100)
+    signature: str = Field(max_length=200)
+
+
+class GatewayPay(BaseModel):
+    provider_order_id: str = Field(max_length=100)
+    method: Literal["card", "upi"]
+    card_number: str | None = Field(default=None, max_length=25)
+    expiry: str | None = Field(default=None, max_length=5)
+    cvv: str | None = Field(default=None, max_length=4)
+    upi_id: str | None = Field(default=None, max_length=100)
+
+
+class GatewayResult(BaseModel):
+    success: bool
+    provider_order_id: str
+    provider_payment_id: str | None = None
+    signature: str | None = None
+    message: str
