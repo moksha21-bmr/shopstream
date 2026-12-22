@@ -63,7 +63,10 @@ export default function Checkout() {
         },
       })
       clearCart()
-      navigate(`/order/${order.id}`, { replace: true })
+            navigate(`/order/${order.id}`, {
+        replace: true,
+        state: { openPayment: true },
+      })
     } catch (err) {
       if (err.status === 401) {
         // The login expired. Logging out sends the visitor to the login page
@@ -153,8 +156,8 @@ export default function Checkout() {
           </div>
 
           <p className="rounded-lg border border-indigo-400/20 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-200">
-            Online payment is coming soon. For now your order is saved as
-            pending.
+            Next you will pay with a test card or UPI. This is a simulated
+            gateway, so no real money is used.
           </p>
 
           {error && (
@@ -171,7 +174,9 @@ export default function Checkout() {
             disabled={submitting}
             className="w-full rounded-full bg-indigo-500 py-4 font-semibold transition hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 disabled:opacity-60"
           >
-            {submitting ? 'Placing order...' : `Place order, ${formatPrice(total)}`}
+                        {submitting
+              ? 'Placing order...'
+              : `Continue to payment, ${formatPrice(total)}`}
           </button>
         </form>
 

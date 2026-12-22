@@ -94,3 +94,17 @@ export const createOrder = (data) =>
 export const getOrder = (id) => request(`/orders/${id}`, { auth: true })
 
 export const getMyOrders = () => request('/orders', { auth: true })
+
+
+export const createPayment = (orderId) =>
+  request('/payments', {
+    method: 'POST',
+    body: { order_id: orderId },
+    auth: true,
+  })
+
+export const gatewayPay = (data) =>
+  request('/sim-gateway/pay', { method: 'POST', body: data })
+
+export const verifyPayment = (data) =>
+  request('/payments/verify', { method: 'POST', body: data, auth: true })

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import PaymentModal from '../components/PaymentModal'
 import { getOrder } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import NotFound from './NotFound'
 
 function OrderView({ id }) {
+  const location = useLocation()
   const [order, setOrder] = useState(null)
   const [status, setStatus] = useState('loading')
+  const [paying, setPaying] = useState(Boolean(location.state?.openPayment))
 
   useEffect(() => {
     let cancelled = false
@@ -47,6 +50,12 @@ function OrderView({ id }) {
     )
   }
 
+  function handlePaid(paidOrder) {
+    setOrder(paidOrder)
+    setPaying(false)
+  }
+
+  const isPaid = order.payment_status === 'paid'
   const address = order.shipping_address
   const placedAt = new Date(order.created_at).toLocaleString('en-IN', {
     dateStyle: 'medium',
@@ -55,24 +64,49 @@ function OrderView({ id }) {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
-        Order placed
+      <p
+        className={`text-sm font-semibold uppercase tracking-widest ${
+          isPaid ? 'text-emerald-400' : 'text-amber-400'
+        }`}
+      >
+        {isPaid ? 'Payment successful' : 'Payment pending'}
       </p>
       <h1 className="mt-2 text-4xl font-bold tracking-tight">
-        Thank you for your order
+        {isPaid ? 'Thank you for your order' : 'Complete your payment'}
       </h1>
       <p className="mt-2 text-slate-400">
         Order #{order.id}, placed on {placedAt}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-3 text-sm">
-        <span className="rounded-full bg-amber-500/15 px-3 py-1 font-medium capitalize text-amber-300">
+      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+        <span
+          className={`rounded-full px-3 py-1 font-medium capitalize ${
+            order.status === 'confirmed'
+              ? 'bg-emerald-500/15 text-emerald-300'
+              : 'bg-amber-500/15 text-amber-300'
+          }`}
+        >
           Status: {order.status}
         </span>
-        <span className="rounded-full bg-slate-800 px-3 py-1 font-medium capitalize text-slate-300">
+        <span
+          className={`rounded-full px-3 py-1 font-medium capitalize ${
+            isPaid
+              ? 'bg-emerald-500/15 text-emerald-300'
+              : 'bg-slate-800 text-slate-300'
+          }`}
+        >
           Payment: {order.payment_status}
         </span>
       </div>
+
+      {!isPaid && (
+        <button
+          onClick={() => setPaying(true)}
+          className="mt-6 rounded-full bg-indigo-500 px-8 py-3 font-semibold transition hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30"
+        >
+          Pay {formatPrice(order.total_paise)} now
+        </button>
+      )}
 
       <section className="mt-8 rounded-2xl border border-white/10 bg-slate-900 p-6">
         <h2 className="text-lg font-semibold">Items</h2>
@@ -131,10 +165,18 @@ function OrderView({ id }) {
 
       <Link
         to="/"
-        className="mt-8 inline-block rounded-full bg-indigo-500 px-8 py-3 font-semibold transition hover:bg-indigo-400"
+        className="mt-8 inline-block rounded-full border border-white/10 px-8 py-3 font-semibold transition hover:bg-white/5"
       >
         Continue shopping
       </Link>
+
+      {paying && !isPaid && (
+        <PaymentModal
+          order={order}
+          onPaid={handlePaid}
+          onClose={() => setPaying(false)}
+        />
+      )}
     </main>
   )
 }
