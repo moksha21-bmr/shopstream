@@ -60,3 +60,14 @@ def evaluate(
     if digits == DECLINED_CARD:
         return False, "Card declined by the bank"
     return False, "Unknown test card. Use one of the test cards"
+
+
+
+def sign_body(body: bytes) -> str:
+    return hmac.new(
+        settings.gateway_secret.encode(), body, hashlib.sha256
+    ).hexdigest()
+
+
+def body_signature_is_valid(body: bytes, signature: str) -> bool:
+    return hmac.compare_digest(sign_body(body).encode(), signature.encode())
