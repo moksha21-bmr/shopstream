@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app import gateway
+from app import emails, gateway
 from app.database import SessionLocal, get_db
 from app.deps import get_current_user
 from app.models import Order, Payment, User
@@ -52,7 +52,9 @@ def settle_payment(
 ) -> None:
     """Mark a payment and its order as paid.
 
-    The caller must already hold the lock on the payment row."""
+    The caller must already hold the lock on the payment row, so this runs
+    only once per payment, and so does the email sent from here."""
+    order_id = order.id
     payment.status = "paid"
     payment.provider_payment_id = provider_payment_id
     payment.failure_reason = None
@@ -60,7 +62,7 @@ def settle_payment(
     order.status = "confirmed"
     order.payment_reference = provider_payment_id
     db.commit()
-
+    emails.send_order_confirmation_async(order_id)
 
 @router.post("", response_model=PaymentOut, status_code=status.HTTP_201_CREATED)
 def create_payment(
