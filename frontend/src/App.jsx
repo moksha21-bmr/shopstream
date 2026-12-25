@@ -13,6 +13,7 @@ import OrderConfirmation from './pages/OrderConfirmation'
 import ProductDetail from './pages/ProductDetail'
 import Register from './pages/Register'
 import Dashboard from './pages/admin/Dashboard'
+import AdminProducts from './pages/admin/Products'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -58,6 +59,7 @@ export default function App() {
           }
         >
           <Route index element={<Dashboard />} />
+          <Route path="products" element={<AdminProducts />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

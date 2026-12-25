@@ -1,6 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
-const links = [{ to: '/admin', label: 'Dashboard', end: true }]
+const links = [
+  { to: '/admin', label: 'Dashboard', end: true },
+  { to: '/admin/products', label: 'Products' },
+]
 
 export default function AdminLayout() {
   return (

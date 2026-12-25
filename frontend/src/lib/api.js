@@ -111,3 +111,10 @@ export const verifyPayment = (data) =>
 
   
 export const getAdminStats = () => request('/admin/stats', { auth: true })
+
+
+export const getAdminProducts = () =>
+  request('/admin/products?limit=200', { auth: true })
+
+export const updateProduct = (id, data) =>
+  request(`/admin/products/${id}`, { method: 'PATCH', body: data, auth: true })
