@@ -166,3 +166,11 @@ class GatewayResult(BaseModel):
     provider_payment_id: str | None = None
     signature: str | None = None
     message: str
+
+class AdminOrderOut(OrderOut):
+    customer_email: str
+    customer_name: str
+
+
+class OrderStatusUpdate(BaseModel):
+    status: Literal["shipped", "delivered", "cancelled"]

@@ -122,3 +122,16 @@ export const updateProduct = (id, data) =>
 
 export const createProduct = (data) =>
   request('/admin/products', { method: 'POST', body: data, auth: true })
+
+
+export const getAdminOrders = (status) =>
+  request(`/admin/orders?limit=200${status ? `&status=${status}` : ''}`, {
+    auth: true,
+  })
+
+export const updateOrderStatus = (id, status) =>
+  request(`/admin/orders/${id}/status`, {
+    method: 'PATCH',
+    body: { status },
+    auth: true,
+  })

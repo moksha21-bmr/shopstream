@@ -73,6 +73,9 @@ def create_payment(
     order = get_own_order(db, data.order_id, user)
     if order.payment_status == "paid":
         raise HTTPException(status.HTTP_409_CONFLICT, "This order is already paid")
+    
+    if order.status == "cancelled":
+        raise HTTPException(status.HTTP_409_CONFLICT, "This order was cancelled")
 
     # Reuse an attempt that is still waiting, so repeat clicks do not pile up.
     # A failed attempt is closed for good, so a retry gets a fresh one.
