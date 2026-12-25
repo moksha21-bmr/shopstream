@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getAdminProducts, updateProduct } from '../../lib/api'
+import ProductFormModal from '../../components/ProductFormModal'
+import {
+  createProduct,
+  getAdminProducts,
+  getCategories,
+  updateProduct,
+} from '../../lib/api'
 import { formatPrice } from '../../lib/format'
 
 function StockCell({ product, onSave }) {
@@ -48,9 +54,13 @@ function StockCell({ product, onSave }) {
 
 export default function Products() {
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [status, setStatus] = useState('loading')
   const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
+  // null = closed, 'new' = adding, or the product being edited
+  const [formFor, setFormFor] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -64,6 +74,11 @@ export default function Products() {
       .catch(() => {
         if (!cancelled) setStatus('error')
       })
+    getCategories()
+      .then((data) => {
+        if (!cancelled) setCategories(data)
+      })
+      .catch(() => {})
     return () => {
       cancelled = true
     }
@@ -71,12 +86,27 @@ export default function Products() {
 
   async function patch(id, data) {
     setMessage('')
+    setNotice('')
     try {
       const updated = await updateProduct(id, data)
       setProducts((list) => list.map((p) => (p.id === id ? updated : p)))
     } catch (err) {
       setMessage(err.message)
     }
+  }
+
+  async function handleSave(payload) {
+    setMessage('')
+    if (formFor === 'new') {
+      const created = await createProduct(payload)
+      setProducts((list) => [...list, created])
+      setNotice(`Added ${created.name}`)
+    } else {
+      const updated = await updateProduct(formFor.id, payload)
+      setProducts((list) => list.map((p) => (p.id === updated.id ? updated : p)))
+      setNotice(`Saved ${updated.name}`)
+    }
+    setFormFor(null)
   }
 
   const visible = useMemo(() => {
@@ -90,10 +120,22 @@ export default function Products() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight">Products</h1>
-      <p className="mt-2 text-slate-400">
-        Restock items and choose what customers can see.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+          <p className="mt-2 text-slate-400">
+            Add products, edit details, restock and choose what customers can see.
+          </p>
+        </div>
+        {status === 'ready' && (
+          <button
+            onClick={() => setFormFor('new')}
+            className="rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold transition hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30"
+          >
+            Add product
+          </button>
+        )}
+      </div>
 
       {status === 'error' && (
         <p className="mt-8 rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-rose-300">
@@ -121,6 +163,11 @@ export default function Products() {
             />
           </div>
 
+          {notice && (
+            <p className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+              {notice}
+            </p>
+          )}
           {message && (
             <p
               role="alert"
@@ -131,13 +178,14 @@ export default function Products() {
           )}
 
           <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-slate-900">
-            <table className="w-full min-w-[40rem] text-left text-sm">
+            <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="px-5 py-3 font-medium">Product</th>
                   <th className="px-5 py-3 font-medium">Price</th>
                   <th className="px-5 py-3 font-medium">Stock</th>
                   <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
@@ -181,11 +229,19 @@ export default function Products() {
                         </button>
                       </div>
                     </td>
+                    <td className="px-5 py-4">
+                      <button
+                        onClick={() => setFormFor(product)}
+                        className="rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium transition hover:bg-white/5"
+                      >
+                        Edit
+                      </button>
+                    </td>
                   </tr>
                 ))}
                 {visible.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-5 py-8 text-center text-slate-400">
+                    <td colSpan={5} className="px-5 py-8 text-center text-slate-400">
                       No products match your search.
                     </td>
                   </tr>
@@ -194,6 +250,16 @@ export default function Products() {
             </table>
           </div>
         </>
+      )}
+
+      {formFor !== null && (
+        <ProductFormModal
+          key={formFor === 'new' ? 'new' : formFor.id}
+          product={formFor === 'new' ? null : formFor}
+          categories={categories}
+          onSubmit={handleSave}
+          onClose={() => setFormFor(null)}
+        />
       )}
     </div>
   )

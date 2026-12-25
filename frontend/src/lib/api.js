@@ -118,3 +118,7 @@ export const getAdminProducts = () =>
 
 export const updateProduct = (id, data) =>
   request(`/admin/products/${id}`, { method: 'PATCH', body: data, auth: true })
+
+
+export const createProduct = (data) =>
+  request('/admin/products', { method: 'POST', body: data, auth: true })
