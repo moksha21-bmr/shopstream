@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import AdminLayout from './components/AdminLayout'
 import Header from './components/Header'
+import RequireAdmin from './components/RequireAdmin'
 import RequireAuth from './components/RequireAuth'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
@@ -10,6 +12,7 @@ import NotFound from './pages/NotFound'
 import OrderConfirmation from './pages/OrderConfirmation'
 import ProductDetail from './pages/ProductDetail'
 import Register from './pages/Register'
+import Dashboard from './pages/admin/Dashboard'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -46,6 +49,16 @@ export default function App() {
             </RequireAuth>
           }
         />
+        <Route
+          path="/admin"
+          element={
+            <RequireAdmin>
+              <AdminLayout />
+            </RequireAdmin>
+          }
+        >
+          <Route index element={<Dashboard />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

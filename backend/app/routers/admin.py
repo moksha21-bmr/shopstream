@@ -57,13 +57,31 @@ def check_category(db: Session, category_id: int | None):
 
 @router.get("/stats")
 def stats(db: Session = Depends(get_db)):
+    def count(column, *conditions):
+        stmt = select(func.count(column))
+        if conditions:
+            stmt = stmt.where(*conditions)
+        return db.scalar(stmt)
+
+    orders = count(Order.id)
+    paid_orders = count(Order.id, Order.payment_status == "paid")
+    revenue = db.scalar(
+        select(func.coalesce(func.sum(Order.total_paise), 0)).where(
+            Order.payment_status == "paid"
+        )
+    )
+    active = Product.is_active.is_(True)
     return {
-        "products": db.scalar(select(func.count(Product.id))),
-        "users": db.scalar(select(func.count(User.id))),
-        "orders": db.scalar(select(func.count(Order.id))),
-        "low_stock_products": db.scalar(
-            select(func.count(Product.id)).where(Product.stock <= 5)
+        "products": count(Product.id, active),
+        "customers": count(User.id, User.role == "customer"),
+        "orders": orders,
+        "paid_orders": paid_orders,
+        "unpaid_orders": orders - paid_orders,
+        "revenue_paise": int(revenue),
+        "low_stock_products": count(
+            Product.id, active, Product.stock > 0, Product.stock <= 5
         ),
+        "out_of_stock_products": count(Product.id, active, Product.stock == 0),
     }
 
 

@@ -108,3 +108,6 @@ export const gatewayPay = (data) =>
 
 export const verifyPayment = (data) =>
   request('/payments/verify', { method: 'POST', body: data, auth: true })
+
+  
+export const getAdminStats = () => request('/admin/stats', { auth: true })
