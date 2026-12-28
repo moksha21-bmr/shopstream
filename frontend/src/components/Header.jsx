@@ -21,6 +21,11 @@ export default function Header() {
               Admin
             </Link>
           )}
+                    {user && (
+            <Link to="/orders" className="transition hover:text-white">
+              Orders
+            </Link>
+          )}
           <Link
             to="/cart"
             aria-label={`Cart, ${count} items`}
