@@ -3,7 +3,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
-
+from app import realtime
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Category, Order, Payment, Product, ProductImage, User
@@ -261,4 +261,5 @@ def update_order_status(
         order.status = data.status
 
     db.commit()
+    realtime.publish_order_update(order)
     return to_admin_order(fetch_order(db, order_id))

@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app import emails, gateway
+from app import emails, gateway, realtime
 from app.database import SessionLocal, get_db
 from app.deps import get_current_user
 from app.models import Order, Payment, User
@@ -63,6 +63,7 @@ def settle_payment(
     order.payment_reference = provider_payment_id
     db.commit()
     emails.send_order_confirmation_async(order_id)
+    realtime.publish_order_update(order)
 
 @router.post("", response_model=PaymentOut, status_code=status.HTTP_201_CREATED)
 def create_payment(

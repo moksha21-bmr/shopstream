@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
-
+from app import realtime
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import Order, OrderItem, Product, User
@@ -88,6 +88,9 @@ def create_order(
     )
     db.add(order)
     db.commit()
+    realtime.manager.publish(
+        "admin", {"type": "orders.changed", "order_id": order.id}
+    )
     return load_order(db, order.id)
 
 
