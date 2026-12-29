@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getMyOrders } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { ORDER_STATUS_STYLE } from '../lib/orderStatus'
+import { useLiveEvents } from '../hooks/useLiveEvents'
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([])
@@ -24,6 +25,21 @@ export default function MyOrders() {
       cancelled = true
     }
   }, [])
+
+  
+  useLiveEvents((event) => {
+    if (event.type === 'order.updated') {
+      setOrders((list) =>
+        list.some((o) => o.id === event.order.id)
+          ? list.map((o) => (o.id === event.order.id ? event.order : o))
+          : [event.order, ...list],
+      )
+    } else if (event.type === 'live.reconnected') {
+      getMyOrders()
+        .then(setOrders)
+        .catch(() => {})
+    }
+  })
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">

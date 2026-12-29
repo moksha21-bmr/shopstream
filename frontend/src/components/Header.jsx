@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
+import { useLiveConnected } from '../hooks/useLiveEvents'
 
 export default function Header() {
   const { count } = useCart()
   const { user, loading, logout } = useAuth()
+  const connected = useLiveConnected()
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
@@ -42,6 +44,12 @@ export default function Header() {
           {!loading &&
             (user ? (
               <div className="flex items-center gap-4">
+                <span
+                  title={connected ? 'Live updates on' : 'Connecting...'}
+                  className={`h-2 w-2 rounded-full ${
+                    connected ? 'bg-emerald-400' : 'bg-slate-600'
+                  }`}
+                />
                 <span className="hidden text-white sm:inline">
                   Hi, {user.full_name.split(' ')[0]}
                 </span>

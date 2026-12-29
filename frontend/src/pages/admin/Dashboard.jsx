@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAdminStats } from '../../lib/api'
 import { formatPrice } from '../../lib/format'
+import { useLiveEvents } from '../../hooks/useLiveEvents'
 
 function StatCard({ label, value, hint, tone = 'text-white' }) {
   return (
@@ -32,6 +33,18 @@ export default function Dashboard() {
       cancelled = true
     }
   }, [])
+
+  
+  useLiveEvents((event) => {
+    if (event.type === 'orders.changed' || event.type === 'live.reconnected') {
+      getAdminStats()
+        .then((data) => {
+          setStats(data)
+          setStatus('ready')
+        })
+        .catch(() => {})
+    }
+  })
 
   return (
     <div>

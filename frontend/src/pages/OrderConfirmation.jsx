@@ -5,6 +5,7 @@ import { getOrder } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { ORDER_STATUS_STYLE } from '../lib/orderStatus'
 import NotFound from './NotFound'
+import { useLiveEvents } from '../hooks/useLiveEvents'
 
 const STEPS = ['Placed', 'Paid', 'Shipped', 'Delivered']
 
@@ -63,6 +64,18 @@ function OrderView({ id }) {
       cancelled = true
     }
   }, [id])
+
+  
+  useLiveEvents((event) => {
+    if (event.type === 'order.updated' && String(event.order.id) === String(id)) {
+      setOrder(event.order)
+      setStatus('ready')
+    } else if (event.type === 'live.reconnected') {
+      getOrder(id)
+        .then(setOrder)
+        .catch(() => {})
+    }
+  })
 
   if (status === 'notfound') return <NotFound />
 

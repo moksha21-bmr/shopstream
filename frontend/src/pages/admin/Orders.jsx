@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAdminOrders, updateOrderStatus } from '../../lib/api'
 import { formatPrice } from '../../lib/format'
+import { useLiveEvents } from '../../hooks/useLiveEvents'
 
 const FILTERS = [
   { value: '', label: 'All' },
@@ -52,6 +53,18 @@ export default function Orders() {
       cancelled = true
     }
   }, [filter])
+
+  
+  useLiveEvents((event) => {
+    if (event.type === 'orders.changed' || event.type === 'live.reconnected') {
+      getAdminOrders(filter)
+        .then((data) => {
+          setOrders(data)
+          setStatus('ready')
+        })
+        .catch(() => {})
+    }
+  })
 
   function chooseFilter(value) {
     setFilter(value)
