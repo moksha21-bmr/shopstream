@@ -7,6 +7,7 @@ import { useCart } from '../hooks/useCart'
 import { createOrder } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { FREE_SHIPPING_OVER_PAISE, shippingFor } from '../lib/shipping'
+import { INDIAN_STATES } from '../lib/states'
 
 export default function Checkout() {
   const { user, logout } = useAuth()
@@ -135,14 +136,29 @@ export default function Checkout() {
               value={form.city}
               onChange={set('city')}
             />
-            <FormField
-              label="State"
-              id="state"
-              autoComplete="address-level1"
-              required
-              value={form.state}
-              onChange={set('state')}
-            />
+            <div>
+              <label
+                htmlFor="state"
+                className="block text-sm font-medium text-slate-300"
+              >
+                State
+              </label>
+              <select
+                id="state"
+                autoComplete="address-level1"
+                required
+                value={form.state}
+                onChange={set('state')}
+                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none"
+              >
+                <option value="">Select state</option>
+                {INDIAN_STATES.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+            </div>
             <FormField
               label="PIN code"
               id="postal_code"

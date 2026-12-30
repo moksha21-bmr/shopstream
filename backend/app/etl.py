@@ -95,13 +95,18 @@ SELECT
     CAST(oi.unit_price_paise AS bigint) * oi.quantity,
     o.status,
     o.payment_status,
-    o.shipping_address ->> 'state',
-    o.shipping_address ->> 'city',
+    COALESCE(rs.state_name,
+             NULLIF(initcap(trim(o.shipping_address ->> 'state')), ''),
+             'Unknown'),
+    NULLIF(initcap(trim(o.shipping_address ->> 'city')), ''),
     o.created_at
 FROM order_items oi
 JOIN orders o ON o.id = oi.order_id
 JOIN analytics.dim_customer dc ON dc.user_id = o.user_id
 LEFT JOIN analytics.dim_product dp ON dp.product_id = oi.product_id
+LEFT JOIN analytics.ref_state rs
+       ON rs.norm_key = lower(regexp_replace(
+              COALESCE(o.shipping_address ->> 'state', ''), '[^a-zA-Z]', '', 'g'))
 ON CONFLICT (order_item_id) DO UPDATE SET
     product_key = EXCLUDED.product_key,
     quantity = EXCLUDED.quantity,
@@ -173,6 +178,16 @@ def run_quality_checks(conn) -> None:
     if problems:
         raise DataQualityError("; ".join(problems))
 
+def count_unrecognised_states(conn) -> int:
+    return conn.execute(
+        text(
+            """
+            SELECT COUNT(*) FROM analytics.fact_order_items
+            WHERE ship_state NOT IN (SELECT state_name FROM analytics.ref_state)
+            """
+        )
+    ).scalar_one()
+
 
 def _finish(run_id: int, status: str, rows: int | None, message: str) -> None:
     with engine.begin() as conn:
@@ -216,8 +231,12 @@ def run_etl() -> dict:
             conn.execute(text(SQL_DIM_CUSTOMER))
             rows_loaded = conn.execute(text(SQL_FACT)).rowcount
             run_quality_checks(conn)
+            unrecognised = count_unrecognised_states(conn)
 
-        _finish(run_id, "success", rows_loaded, "ok")
+        note = "ok"
+        if unrecognised:
+            note = f"ok, but {unrecognised} items have an unrecognised state"
+        _finish(run_id, "success", rows_loaded, note)
         return {"status": "success", "rows_loaded": rows_loaded}
     except EtlBusy:
         _finish(run_id, "skipped", 0, "Another run was already in progress")

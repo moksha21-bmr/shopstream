@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.realtime import manager
-from app.routers import admin, auth, catalog, orders, payments, ws
+from app.routers import admin, analytics, auth, catalog, orders, payments, ws
 
 
 @asynccontextmanager
@@ -19,6 +19,7 @@ app = FastAPI(title="ShopStream API", lifespan=lifespan)
 app.include_router(catalog.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
+app.include_router(analytics.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
 app.include_router(payments.gateway_router, prefix="/api")
