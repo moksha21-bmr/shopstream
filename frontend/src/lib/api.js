@@ -135,3 +135,10 @@ export const updateOrderStatus = (id, status) =>
     body: { status },
     auth: true,
   })
+
+
+export const getAnalytics = (days) =>
+  request(`/admin/analytics?days=${days}`, { auth: true })
+
+export const refreshAnalytics = () =>
+  request('/admin/analytics/refresh', { method: 'POST', auth: true })
