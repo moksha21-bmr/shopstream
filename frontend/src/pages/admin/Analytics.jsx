@@ -278,7 +278,7 @@ export default function Analytics() {
               <BarList
                 items={data.categories.map((category) => ({
                   label: category.category,
-                  sublabel: `${category.units} units`,
+                  sublabel: `${category.units} ${category.units === 1 ? 'unit' : 'units'}`,
                   value: category.revenue_paise,
                 }))}
                 formatValue={compactRupees}
@@ -317,7 +317,8 @@ export default function Analytics() {
           <p className="text-xs text-slate-500">
             Revenue means product revenue from paid orders placed by customers,
             without shipping fees. The figures come from the analytics
-            warehouse, which is loaded by the ETL job.
+            warehouse, which is loaded by the ETL job. Most orders on this demo
+            site are simulated sample data.
           </p>
         </div>
       )}
