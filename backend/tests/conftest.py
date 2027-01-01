@@ -54,7 +54,7 @@ from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.routers import payments  # noqa: E402
 from app.security import hash_password  # noqa: E402
-
+from app.ratelimit import login_failures, registrations  # noqa: E402
 
 @pytest.fixture(scope="session", autouse=True)
 def database():
@@ -153,3 +153,9 @@ def place_order(client):
         )
 
     return _place
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    login_failures.clear()
+    registrations.clear()
+    yield

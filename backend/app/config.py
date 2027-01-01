@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -16,6 +17,13 @@ class Settings(BaseSettings):
     smtp_password: str = ""
 
     model_config = {"env_file": ".env"}
+
+    @field_validator("secret_key", "gateway_secret")
+    @classmethod
+    def must_be_long_enough(cls, value: str) -> str:
+        if len(value) < 32:
+            raise ValueError("must be at least 32 characters long")
+        return value
 
 
 settings = Settings()

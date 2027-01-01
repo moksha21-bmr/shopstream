@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime
 from typing import Literal
 
@@ -62,28 +62,61 @@ class TokenOut(BaseModel):
     token_type: str = "bearer"
     user: UserOut
 
+MAX_PRICE_PAISE = 100_000_000  # Rs 10 lakh
+MAX_STOCK = 1_000_000
+
+
+def check_asset_path(value: str | None) -> str | None:
+    """Image and model paths must be site paths or https links."""
+    if value is None:
+        return None
+    value = value.strip()
+    if not value:
+        return None
+    if value.startswith("//") or not (
+        value.startswith("/") or value.startswith("https://")
+    ):
+        raise ValueError("must start with / or https://")
+    return value
+
+
 class ProductCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
-    description: str = ""
-    price_paise: int = Field(gt=0)
-    compare_at_price_paise: int | None = Field(default=None, ge=0)
-    stock: int = Field(default=0, ge=0)
+    description: str = Field(default="", max_length=5000)
+    price_paise: int = Field(gt=0, le=MAX_PRICE_PAISE)
+    compare_at_price_paise: int | None = Field(default=None, ge=0, le=MAX_PRICE_PAISE)
+    stock: int = Field(default=0, ge=0, le=MAX_STOCK)
     category_id: int | None = None
     is_featured: bool = False
-    model_url: str | None = None
-    image_urls: list[str] = []
+    model_url: str | None = Field(default=None, max_length=500)
+    image_urls: list[str] = Field(default=[], max_length=10)
+
+    @field_validator("model_url")
+    @classmethod
+    def check_model_url(cls, value):
+        return check_asset_path(value)
+
+    @field_validator("image_urls")
+    @classmethod
+    def check_image_urls(cls, values):
+        return [path for path in map(check_asset_path, values) if path]
 
 
 class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
-    description: str | None = None
-    price_paise: int | None = Field(default=None, gt=0)
-    compare_at_price_paise: int | None = Field(default=None, ge=0)
-    stock: int | None = Field(default=None, ge=0)
+    description: str | None = Field(default=None, max_length=5000)
+    price_paise: int | None = Field(default=None, gt=0, le=MAX_PRICE_PAISE)
+    compare_at_price_paise: int | None = Field(default=None, ge=0, le=MAX_PRICE_PAISE)
+    stock: int | None = Field(default=None, ge=0, le=MAX_STOCK)
     category_id: int | None = None
     is_featured: bool | None = None
     is_active: bool | None = None
-    model_url: str | None = None
+    model_url: str | None = Field(default=None, max_length=500)
+
+    @field_validator("model_url")
+    @classmethod
+    def check_model_url(cls, value):
+        return check_asset_path(value)
 
 
 class AddressIn(BaseModel):
