@@ -9,12 +9,12 @@ const links = [
 
 export default function AdminLayout() {
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[14rem_1fr]">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[14rem_1fr]">
       <aside>
         <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
           Admin
         </p>
-        <nav className="mt-4 flex gap-2 lg:flex-col">
+        <nav className="mt-4 flex flex-wrap gap-2 lg:flex-col">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -33,7 +33,7 @@ export default function AdminLayout() {
           ))}
         </nav>
       </aside>
-      <main>
+      <main className="min-w-0">
         <Outlet />
       </main>
     </div>
